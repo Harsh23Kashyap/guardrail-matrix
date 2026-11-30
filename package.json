@@ -1,0 +1,6 @@
+{
+  "name": "guardrail-matrix",
+  "private": true,
+  "type": "module",
+  "scripts": {"test": "node --test tests/review.test.mjs"}
+}
