@@ -663,9 +663,32 @@ summary > span:last-child {
 .score-pair > div { min-width: 0; overflow-wrap: anywhere; }
 h1, h2, h3, summary strong, .wordmark { overflow-wrap: anywhere; }
 @media (max-width: 620px) {
-  .masthead { display: grid; grid-template-columns: minmax(0, 1fr); }
+  .masthead { display: grid; grid-template-columns: minmax(0, 1fr); padding: 16px 0; gap: 16px; }
+  .opening { padding-top: 24px; }
+  h1 { font-size: calc(38px * var(--font-scale, 1)); margin: 12px 0 16px; }
+  .opening .lede { margin: 12px 0; }
+  .opening .action { margin-top: 8px; }
   .masthead nav { flex-direction: row; justify-content: space-between; flex-wrap: wrap; gap: 12px; }
 }
 
 fieldset > label { min-width: 0; }
 fieldset select { width: 100%; min-width: 0; }
+
+.opening > div,
+.gate-figure {
+  min-width: 0;
+}
+@media (max-width: 620px) {
+  .motion-controls {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .motion-controls button {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+  .action {
+    max-width: 100%;
+    gap: 16px;
+    overflow-wrap: anywhere;
+  }
+}

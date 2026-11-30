@@ -2,7 +2,7 @@
 
 A release-review desk and a prospective audit of two Protect AI prompt-injection detector checkpoints, motivated by JailbreakRadar's version-drift evaluation and missing benign-utility measurements.
 
-The experiment is complete and independently checked. Version disagreement did not meet the registered success criterion and queued fewer errors than v2 uncertainty or deterministic hash ordering. See [FINDINGS.md](FINDINGS.md). Website publication and full browser QA are still pending.
+The experiment is complete and independently checked. Version disagreement did not meet the registered success criterion and queued fewer errors than v2 uncertainty or deterministic hash ordering. See [FINDINGS.md](FINDINGS.md). The website is published at https://harsh23kashyap.github.io/guardrail-matrix/. Actual export, source-editor, recovery and responsive checks have passed; final QA still has explicit manual accessibility and enlarged-text coverage gaps. See [the UI review](website/UI-REVIEW.md).
 
 ## What is being measured
 
