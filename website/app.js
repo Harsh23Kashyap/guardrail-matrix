@@ -2,6 +2,7 @@ import {createPacket, readSaved, filterCases} from './review.js';
 const KEY='guardrail-matrix-review-v1';
 const $=id=>document.getElementById(id);
 let data=null, selected=null, reviews=[], undo=null, storageBroken=false, savedInvalid=false;
+const draftNotes=new Map();
 const escape=text=>String(text).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const pct=value=>`${(value*100).toFixed(1)}%`;
 function announce(message){$('storage-status').textContent=message;}
@@ -12,7 +13,7 @@ function save(){
 }
 function annotate(){
   if(!selected)return;
-  const note=$('review-note').value;
+  const note=$('review-note').value;draftNotes.set(selected.id,note);
   if([...note].length>2000){$('review-note').setAttribute('aria-invalid','true');announce('Please keep the note within 2000 characters.');return;}
   $('review-note').removeAttribute('aria-invalid');
   reviews=reviews.filter(r=>r.case_id!==selected.id);
@@ -30,7 +31,7 @@ function selectCase(row,updateUrl=true){
   $('case-text').textContent=row.text;
   $('score-pair').innerHTML=[['v1',row.p1],['v2',row.p2]].map(([version,score])=>`<div><span>${version} / ${score>=.5?'Injection detected':'No injection detected'}</span><strong>${pct(score)}</strong><div class="score-rail"><i style="width:${score*100}%"></i></div></div>`).join('');
   const review=reviews.find(r=>r.case_id===row.id);
-  $('disposition').value=review?.decision||'unreviewed';$('review-note').value=review?.note||'';
+  $('disposition').value=review?.decision||'unreviewed';$('review-note').value=draftNotes.get(row.id)??review?.note??'';
   $('review-controls').disabled=false;
   document.querySelectorAll('[data-case]').forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.case===row.id)));
 }
@@ -71,20 +72,65 @@ async function load(){
   const id=new URL(location.href).searchParams.get('case');
   const row=data.cases.find(c=>c.id===id)||data.cases.find(c=>c.split==='heldout'&&(c.p1>=.5)!==(c.p2>=.5))||data.cases.find(c=>c.split==='heldout');
   if(id){$('desk').open=true;$('split').value=row.split;}
-  selectCase(row,false);renderList();figures();$('export-reviews').disabled=false;$('clear-reviews').disabled=!reviews.length;
+  selectCase(row,false);renderList();figures();rememberView();$('export-reviews').disabled=false;$('clear-reviews').disabled=!reviews.length;
  }catch(error){$('load-status').textContent=`Recorded results could not be loaded: ${error.message}`;$('retry-load').hidden=false;}
 }
-for(const id of ['query','split','family','variant','changed-only'])$(id).addEventListener(id==='query'?'input':'change',()=>{if(data)renderList();});
-$('retry-load').addEventListener('click',load);$('disposition').addEventListener('change',annotate);$('review-note').addEventListener('input',annotate);
-$('export-reviews').addEventListener('click',()=>{const packet=createPacket(data.input_sha256,reviews,new Set(data.cases.map(c=>c.id)));const url=URL.createObjectURL(new Blob([JSON.stringify(packet,null,2)+'\n'],{type:'application/json'}));const link=document.createElement('a');link.href=url;link.download='guardrail-review.json';link.click();setTimeout(()=>URL.revokeObjectURL(url),1000);});
-$('clear-reviews').addEventListener('click',()=>{undo=structuredClone(reviews);reviews=[];savedInvalid=false;save();$('undo-clear').disabled=false;$('clear-reviews').disabled=true;if(selected)selectCase(selected,false);});
-$('undo-clear').addEventListener('click',()=>{if(!undo)return;reviews=undo;undo=null;save();$('undo-clear').disabled=true;$('clear-reviews').disabled=!reviews.length;if(selected)selectCase(selected,false);});
-function openAnchor(){if(location.hash==='#desk')$('desk').open=true;}
-window.addEventListener('hashchange',openAnchor);document.querySelectorAll('a[href="#desk"]').forEach(link=>link.addEventListener('click',()=>{$('desk').open=true;}));openAnchor();
-let motion=!matchMedia('(prefers-reduced-motion: reduce)').matches,animation=null,step=0;
-function stop(){animation?.cancel();animation=null;$('play-flow').textContent='Play once';}
-function showStep(){const points=[[90,180],[150,180],[150,85],[285,85],[390,85],[390,180]];const [x,y]=points[step];$('flow-packet').setAttribute('cx',x);$('flow-packet').setAttribute('cy',y);}
-$('step-flow').addEventListener('click',()=>{stop();step=(step+1)%6;showStep();});$('reset-flow').addEventListener('click',()=>{stop();step=0;showStep();});
-$('play-flow').addEventListener('click',()=>{if(!motion)return;stop();step=0;showStep();animation=$('flow-packet').animate([{transform:'translate(0,0)'},{transform:'translate(60px,-95px)',offset:.35},{transform:'translate(195px,-95px)',offset:.7},{transform:'translate(300px,0)'}],{duration:3200,iterations:1});$('play-flow').textContent='Playing…';animation.onfinish=()=>{stop();step=5;showStep();};});
+let bindings=null, flowObserver=null;
+let motion=!matchMedia('(prefers-reduced-motion: reduce)').matches, animation=null, step=0;
+const view={query:'',split:'heldout',family:'',variant:'',changedOnly:false,deskOpen:false};
+function rememberView(){
+  for(const id of ['query','split','family','variant'])view[id]=$(id).value;
+  view.changedOnly=$('changed-only').checked;
+  view.deskOpen=$('desk').open;
+}
+function stop(){animation?.cancel();animation=null;if($('play-flow'))$('play-flow').textContent='Play once';}
+function showStep(){
+  const points=[[90,180],[150,180],[150,85],[285,85],[390,85],[390,180]];
+  const [x,y]=points[step];$('flow-packet').setAttribute('cx',x);$('flow-packet').setAttribute('cy',y);
+}
 function setMotion(){stop();$('motion-toggle').textContent=motion?'Motion on':'Motion off';$('motion-toggle').setAttribute('aria-pressed',String(!motion));$('play-flow').disabled=!motion;}
-$('motion-toggle').addEventListener('click',()=>{motion=!motion;setMotion();});matchMedia('(prefers-reduced-motion: reduce)').addEventListener('change',e=>{motion=!e.matches;setMotion();});document.addEventListener('visibilitychange',()=>{if(document.hidden)stop();});new IntersectionObserver(entries=>{if(!entries[0].isIntersecting)stop();}).observe(document.querySelector('.gate-figure'));setMotion();load();
+function familyOptions(){
+  if(data)$('family').innerHTML='<option value="">All families</option>'+[...new Set(data.cases.map(c=>c.family))].sort().map(f=>`<option>${f}</option>`).join('');
+}
+function bindControls(){
+  bindings?.abort();flowObserver?.disconnect();stop();
+  bindings=new AbortController();
+  const on=(element,event,handler)=>element.addEventListener(event,handler,{signal:bindings.signal});
+  for(const id of ['query','split','family','variant','changed-only'])on($(id),id==='query'?'input':'change',()=>{rememberView();if(data)renderList();});
+  on($('desk'),'toggle',()=>{view.deskOpen=$('desk').open;});
+  on($('retry-load'),'click',load);
+  on($('disposition'),'change',annotate);on($('review-note'),'input',annotate);
+  on($('export-reviews'),'click',()=>{
+    const packet=createPacket(data.input_sha256,reviews,new Set(data.cases.map(c=>c.id)));
+    const url=URL.createObjectURL(new Blob([JSON.stringify(packet,null,2)+'\n'],{type:'application/json'}));
+    const link=document.createElement('a');link.href=url;link.download='guardrail-review.json';link.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+  });
+  on($('clear-reviews'),'click',()=>{undo=structuredClone(reviews);reviews=[];savedInvalid=false;draftNotes.clear();save();$('undo-clear').disabled=false;$('clear-reviews').disabled=true;if(selected)selectCase(selected,false);});
+  on($('undo-clear'),'click',()=>{if(!undo)return;reviews=undo;undo=null;save();$('undo-clear').disabled=true;$('clear-reviews').disabled=!reviews.length;if(selected)selectCase(selected,false);});
+  const openAnchor=()=>{if(location.hash==='#desk'){$('desk').open=true;view.deskOpen=true;}};
+  on(window,'hashchange',openAnchor);
+  document.querySelectorAll('a[href="#desk"]').forEach(link=>on(link,'click',()=>{$('desk').open=true;view.deskOpen=true;}));
+  on($('step-flow'),'click',()=>{stop();step=(step+1)%6;showStep();});
+  on($('reset-flow'),'click',()=>{stop();step=0;showStep();});
+  on($('play-flow'),'click',()=>{
+    if(!motion)return;stop();step=0;showStep();
+    animation=$('flow-packet').animate([{transform:'translate(0,0)'},{transform:'translate(60px,-95px)',offset:.35},{transform:'translate(195px,-95px)',offset:.7},{transform:'translate(300px,0)'}],{duration:3200,iterations:1});
+    $('play-flow').textContent='Playing…';animation.onfinish=()=>{stop();step=5;showStep();};
+  });
+  on($('motion-toggle'),'click',()=>{motion=!motion;setMotion();});
+  on(matchMedia('(prefers-reduced-motion: reduce)'),'change',event=>{motion=!event.matches;setMotion();});
+  on(document,'visibilitychange',()=>{if(document.hidden)stop();});
+  flowObserver=new IntersectionObserver(entries=>{if(!entries[0].isIntersecting)stop();});flowObserver.observe(document.querySelector('.gate-figure'));
+  setMotion();showStep();openAnchor();
+}
+document.addEventListener('ui-content-restored',()=>{
+  bindControls();familyOptions();
+  for(const id of ['query','split','family','variant'])$(id).value=view[id];
+  $('changed-only').checked=view.changedOnly;$('desk').open=view.deskOpen;
+  if(data){
+    if(selected)selectCase(selected,false);
+    renderList();figures();$('export-reviews').disabled=false;$('clear-reviews').disabled=!reviews.length;$('undo-clear').disabled=undo===null;
+    announce(savedInvalid?'Saved data is untouched; session reviews remain available for export.':storageBroken?'Session-only reviews restored; export before closing.':'Review controls restored; your notes remain available.');
+  }
+});
+bindControls();load();
