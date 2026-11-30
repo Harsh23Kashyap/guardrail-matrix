@@ -714,6 +714,10 @@ fieldset select { width: 100%; min-width: 0; }
   .gate-figure { max-width: 360px; margin-top: 20px; }
   .finding { break-inside: avoid; padding: 16px 0; }
   .chapter summary { display: block; padding: 16px 0; }
+  .chapter summary > span:first-child { display: block; margin-bottom: 6px; }
+  .chapter summary > strong { display: block; }
+  #identity-detail, footer { break-inside: avoid; }
+  #identity-detail { overflow-wrap: anywhere; }
   table { font-size: 11px; }
   thead { display: table-header-group; }
   tr { break-inside: avoid; }
