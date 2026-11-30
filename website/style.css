@@ -631,3 +631,11 @@ footer {
   background: var(--ink);
   color: var(--paper);
 }
+
+.opening > div {
+  align-self: start;
+}
+.motion-controls {
+  display: grid;
+  grid-template-columns: repeat(3, max-content);
+}
