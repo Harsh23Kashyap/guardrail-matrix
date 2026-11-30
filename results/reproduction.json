@@ -1,0 +1,17 @@
+{
+  "passed": true,
+  "first_session": 36327,
+  "fresh_session": 12629,
+  "fresh_exit_code": 0,
+  "records": 1024,
+  "tolerance": 1e-06,
+  "max_probability_absolute_difference": 0.0,
+  "probabilities_exactly_equal": true,
+  "non_timing_provenance_fields_match": true,
+  "first_scores_sha256": "bb3616c927c61d1b86244158d78cf43432c1f072fcd11f740fdcc4f4fb9040a6",
+  "fresh_scores_sha256": "e7e6482fe90389cb06216a7e2d2f65b3d9756767133193af9d5ff5649b4d9ce5",
+  "timing_fields_excluded": [
+    "load_seconds",
+    "batch_elapsed_seconds"
+  ]
+}

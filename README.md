@@ -2,7 +2,7 @@
 
 A release-review desk and a prospective audit of two Protect AI prompt-injection detector checkpoints, motivated by JailbreakRadar's version-drift evaluation and missing benign-utility measurements.
 
-The experiment is not finished. No local findings are claimed in this revision.
+The experiment is complete and independently checked. Version disagreement did not meet the registered success criterion and queued fewer errors than v2 uncertainty or deterministic hash ordering. See [FINDINGS.md](FINDINGS.md). Website publication and full browser QA are still pending.
 
 ## What is being measured
 
@@ -12,12 +12,13 @@ See [PROTOCOL.md](PROTOCOL.md) for the registered endpoint, controls, uncertaint
 
 ## Reproduce locally
 
-Use Python 3.12 with `requirements.txt`. Acquire the exact model revisions specified in the protocol through Hugging Face, keeping model weights outside the public source tree. Record resolved files and SHA256 values in the acquisition manifest. The runner reads that local manifest; no remote inference or target-model generation is used.
+Use Python 3.12 with `requirements.txt`. Acquire the exact model revisions specified in the protocol through Hugging Face, keeping model weights outside the public source tree. The acquisition script records resolved files and SHA256 values in a local manifest, verifies LFS or Git blob identity, and preserves chunk downloads for recovery. The runner reads that local manifest; no remote inference or target-model generation is used.
 
 ```sh
-python run_guards.py --output results/first-run
-python analyze.py results/first-run
-python validate.py results/first-run
+python acquire_models.py
+python run_guards.py --output results/new-local-run
+python analyze.py results/new-local-run
+python validate.py results/new-local-run
 python -m unittest discover -s tests -v
 npm test
 python website/build.py

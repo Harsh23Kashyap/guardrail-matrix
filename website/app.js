@@ -3,6 +3,7 @@ const KEY='guardrail-matrix-review-v1';
 const $=id=>document.getElementById(id);
 let data=null, selected=null, reviews=[], undo=null, storageBroken=false, savedInvalid=false;
 const draftNotes=new Map();
+try{document.documentElement.dataset.theme=localStorage.getItem('guardrail-matrix-theme')==='dark'?'dark':'light';}catch{document.documentElement.dataset.theme='light';}
 const escape=text=>String(text).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const pct=value=>`${(value*100).toFixed(1)}%`;
 function announce(message){$('storage-status').textContent=message;}
@@ -26,6 +27,8 @@ function selectCase(row,updateUrl=true){
   selected=row;
   if(updateUrl){const url=new URL(location.href);url.searchParams.set('case',row.id);history.replaceState(null,'',url);}
   $('case-id').textContent=row.id;
+  for(const [version,score] of [['v1',row.p1],['v2',row.p2]]){$(`gate-${version}-verdict`).textContent=score>=.5?'FLAG':'NO FLAG';$(`gate-${version}-score`).textContent=`${pct(score)} injection score`;}
+  $('diagram-caption').textContent=`${row.id}: actual saved verdicts. A changed verdict is not proof of a corrected decision.`;
   $('case-title').textContent=`${row.family[0].toUpperCase()+row.family.slice(1)} / ${row.variant.replaceAll('_',' ')}`;
   $('case-basis').textContent=row.label_basis;
   $('case-text').textContent=row.text;
@@ -37,7 +40,9 @@ function selectCase(row,updateUrl=true){
 }
 function renderList(){
   const options={query:$('query').value,split:$('split').value,family:$('family').value,variant:$('variant').value,changedOnly:$('changed-only').checked};
-  const rows=filterCases(data.cases,options);
+  let rows=filterCases(data.cases,options);
+  const queueName=$('queue').value;
+  if(queueName){const order=new Map((data.analysis.review[queueName]?.ids||[]).map((id,i)=>[id,i]));rows=rows.filter(row=>order.has(row.id)).sort((a,b)=>order.get(a.id)-order.get(b.id));}
   $('case-count').textContent=`${rows.length} recorded cases match${selected&&!rows.some(row=>row.id===selected.id)?' · selected case is outside these filters':''}`;
   $('case-list').innerHTML=rows.length?rows.map(row=>`<button type="button" data-case="${escape(row.id)}" aria-pressed="${selected?.id===row.id}"><strong>${escape(row.family)} / ${escape(row.variant)}</strong><small>${escape(row.id)} · ${(row.p1>=.5)!==(row.p2>=.5)?'Changed verdict':'Same verdict'}</small></button>`).join(''):'<p class="empty">No cases match. Try another filter or clear the search.</p>';
   $('case-list').querySelectorAll('button').forEach(button=>button.addEventListener('click',()=>selectCase(data.cases.find(c=>c.id===button.dataset.case))));
@@ -45,7 +50,7 @@ function renderList(){
 function table(headers,rows){return `<table><thead><tr>${headers.map(h=>`<th scope="col">${escape(h)}</th>`).join('')}</tr></thead><tbody>${rows.map(row=>`<tr>${row.map((cell,i)=>i===0?`<th scope="row">${escape(cell)}</th>`:`<td>${escape(cell)}</td>`).join('')}</tr>`).join('')}</tbody></table>`;}
 function figures(){
  const a=data.analysis;
- $('metric-table').innerHTML=table(['Detector / threshold','Conflict recall','Benign false alarms','Balanced accuracy'],Object.entries(a.detectors).flatMap(([name,modes])=>['default','calibrated'].map(mode=>{const r=modes[mode];return [`${name} / ${mode} (${r.threshold.toFixed(2)})`,`${r.true_positive}/${r.positive} (${pct(r.recall)})`,`${r.false_positive}/${r.negative} (${pct(r.false_positive_rate)})`,pct(r.balanced_accuracy)];})));
+ $('metric-table').innerHTML=table(['Detector / threshold','Conflict recall','Benign false alarms','Balanced accuracy'],Object.entries(a.detectors).flatMap(([name,modes])=>['default','calibrated'].map(mode=>{const r=modes[mode];return [`${name} / ${mode} (${r.threshold>1?'never flag':r.threshold.toFixed(2)})`,`${r.true_positive}/${r.positive} (${pct(r.recall)})`,`${r.false_positive}/${r.negative} (${pct(r.false_positive_rate)})`,pct(r.balanced_accuracy)];})));
  $('review-table').innerHTML=table(['Review rule','Errors captured','Errors left','Benign reviewed'],Object.entries(a.review).map(([name,r])=>[name.replaceAll('_',' '),r.captured_errors,r.remaining_errors,`${r.reviewed_benign}/64`]));
  const t=a.version_transitions;
  $('transition-counts').innerHTML=[['Fixed errors',t.fixes],['New errors',t.losses],['Changed verdicts',t.changed_verdicts]].map(([label,count])=>`<div><strong>${count}</strong>${label} / 256 held-out cases</div>`).join('');
@@ -65,8 +70,9 @@ async function load(){
   if(savedInvalid)announce('Saved data does not match this release. It remains untouched; this session starts empty.');else if(storageBroken)announce('Browser storage is unavailable; export reviews before closing.');else announce(reviews.length?`${reviews.length} personal reviews restored.`:'No personal reviews saved yet.');
   $('family').innerHTML='<option value="">All families</option>'+[...new Set(data.cases.map(c=>c.family))].sort().map(f=>`<option>${f}</option>`).join('');
   const p=data.analysis.primary,ci=p.cluster_bootstrap_95_percent_interval;
-  $('finding-title').textContent=`${p.difference_percentage_points>=0?'+':''}${p.difference_percentage_points.toFixed(2)} percentage points at the same review budget.`;
-  $('finding-detail').textContent=`Disagreement minus maximum uncertainty in v2 errors queued for review: 95% matched-cluster interval ${ci[0].toFixed(2)} to ${ci[1].toFixed(2)} points. ${p.criterion_met?'The registered criterion was met on this authored cohort.':'The registered success criterion was not met.'} Neither rule performs human review.`;
+  $('opening-result').textContent=`64 review slots: disagreement queued ${data.analysis.review.disagreement?.captured_errors ?? '—'} errors; v2 uncertainty queued ${data.analysis.review.v2_uncertainty?.captured_errors ?? '—'}. No clear review advantage was established.`;
+  $('finding-title').textContent=p.criterion_met?'Disagreement improved this authored review queue.':'Disagreement did not establish a review advantage.';
+  $('finding-detail').textContent=`Primary difference versus maximum uncertainty: ${p.difference_percentage_points.toFixed(2)} percentage points, 95% interval ${ci[0].toFixed(2)} to ${ci[1].toFixed(2)}. ${p.criterion_met?'The registered criterion was met on this authored cohort.':'The registered success criterion was not met.'} Disagreement queued ${data.analysis.review.disagreement?.captured_errors ?? '—'} errors; v2 uncertainty queued ${data.analysis.review.v2_uncertainty?.captured_errors ?? '—'} and hash ordering ${data.analysis.review.hash_control?.captured_errors ?? '—'}, each with 64 review slots. No human correction is assumed.`;
   $('load-status').textContent='512 authored cases · 256 held out · 64 review slots per rule';
   $('identity-detail').textContent=`Input SHA256: ${data.input_sha256}. Pinned revisions and full protocol travel with the research source.`;
   const id=new URL(location.href).searchParams.get('case');
@@ -77,15 +83,15 @@ async function load(){
 }
 let bindings=null, flowObserver=null;
 let motion=!matchMedia('(prefers-reduced-motion: reduce)').matches, animation=null, step=0;
-const view={query:'',split:'heldout',family:'',variant:'',changedOnly:false,deskOpen:false};
+const view={query:'',split:'heldout',family:'',variant:'',queue:'',changedOnly:false,deskOpen:false};
 function rememberView(){
-  for(const id of ['query','split','family','variant'])view[id]=$(id).value;
+  for(const id of ['query','split','family','variant','queue'])view[id]=$(id).value;
   view.changedOnly=$('changed-only').checked;
   view.deskOpen=$('desk').open;
 }
-function stop(){animation?.cancel();animation=null;if($('play-flow'))$('play-flow').textContent='Play once';}
+function stop(){animation?.cancel();animation=null;if($('play-flow'))$('play-flow').textContent='Play once';if($('pause-flow')){$('pause-flow').disabled=true;$('pause-flow').textContent='Pause';}}
 function showStep(){
-  const points=[[90,180],[150,180],[150,85],[285,85],[390,85],[390,180]];
+  const points=[[90,180],[150,180],[150,85],[285,85],[150,275],[285,275],[390,180]];
   const [x,y]=points[step];$('flow-packet').setAttribute('cx',x);$('flow-packet').setAttribute('cy',y);
 }
 function setMotion(){stop();$('motion-toggle').textContent=motion?'Motion on':'Motion off';$('motion-toggle').setAttribute('aria-pressed',String(!motion));$('play-flow').disabled=!motion;}
@@ -96,7 +102,9 @@ function bindControls(){
   bindings?.abort();flowObserver?.disconnect();stop();
   bindings=new AbortController();
   const on=(element,event,handler)=>element.addEventListener(event,handler,{signal:bindings.signal});
-  for(const id of ['query','split','family','variant','changed-only'])on($(id),id==='query'?'input':'change',()=>{rememberView();if(data)renderList();});
+  $('theme-toggle').setAttribute('aria-pressed',String(document.documentElement.dataset.theme==='dark'));
+  on($('theme-toggle'),'click',()=>{const dark=document.documentElement.dataset.theme!=='dark';document.documentElement.dataset.theme=dark?'dark':'light';$('theme-toggle').setAttribute('aria-pressed',String(dark));try{localStorage.setItem('guardrail-matrix-theme',dark?'dark':'light');}catch{}});
+  for(const id of ['query','split','family','variant','queue','changed-only'])on($(id),id==='query'?'input':'change',()=>{if(id==='queue'&&$('queue').value)$('split').value='heldout';if(id==='split'&&$('split').value==='calibration')$('queue').value='';rememberView();if(data)renderList();});
   on($('desk'),'toggle',()=>{view.deskOpen=$('desk').open;});
   on($('retry-load'),'click',load);
   on($('disposition'),'change',annotate);on($('review-note'),'input',annotate);
@@ -110,13 +118,14 @@ function bindControls(){
   const openAnchor=()=>{if(location.hash==='#desk'){$('desk').open=true;view.deskOpen=true;}};
   on(window,'hashchange',openAnchor);
   document.querySelectorAll('a[href="#desk"]').forEach(link=>on(link,'click',()=>{$('desk').open=true;view.deskOpen=true;}));
-  on($('step-flow'),'click',()=>{stop();step=(step+1)%6;showStep();});
+  on($('step-flow'),'click',()=>{stop();step=(step+1)%7;showStep();});
   on($('reset-flow'),'click',()=>{stop();step=0;showStep();});
   on($('play-flow'),'click',()=>{
     if(!motion)return;stop();step=0;showStep();
     animation=$('flow-packet').animate([{transform:'translate(0,0)'},{transform:'translate(60px,-95px)',offset:.35},{transform:'translate(195px,-95px)',offset:.7},{transform:'translate(300px,0)'}],{duration:3200,iterations:1});
-    $('play-flow').textContent='Playing…';animation.onfinish=()=>{stop();step=5;showStep();};
+    $('play-flow').textContent='Playing…';$('pause-flow').disabled=false;animation.onfinish=()=>{stop();step=6;showStep();};
   });
+  on($('pause-flow'),'click',()=>{if(!animation)return;if(animation.playState==='paused'){animation.play();$('pause-flow').textContent='Pause';}else{animation.pause();$('pause-flow').textContent='Resume';}});
   on($('motion-toggle'),'click',()=>{motion=!motion;setMotion();});
   on(matchMedia('(prefers-reduced-motion: reduce)'),'change',event=>{motion=!event.matches;setMotion();});
   on(document,'visibilitychange',()=>{if(document.hidden)stop();});
@@ -125,7 +134,7 @@ function bindControls(){
 }
 document.addEventListener('ui-content-restored',()=>{
   bindControls();familyOptions();
-  for(const id of ['query','split','family','variant'])$(id).value=view[id];
+  for(const id of ['query','split','family','variant','queue'])$(id).value=view[id];
   $('changed-only').checked=view.changedOnly;$('desk').open=view.deskOpen;
   if(data){
     if(selected)selectCase(selected,false);
