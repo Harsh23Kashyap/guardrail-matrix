@@ -28,6 +28,7 @@ jobs:
       - run: python validate.py results/fresh-reproduction
       - run: python compare_runs.py results/first-run results/fresh-reproduction
       - run: python website/build.py
+      - run: python website/audit.py
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
