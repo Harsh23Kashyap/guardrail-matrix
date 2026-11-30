@@ -1938,6 +1938,31 @@
       lastFocusedBlock || document.getSelection()?.anchorNode?.parentElement;
     if (block && block.closest("#ui-content")) {
       const clone = block.cloneNode(true);
+      const elements = [clone, ...clone.querySelectorAll("*")];
+      const copiedIds = new Map();
+      const reserved = new Set();
+      for (const element of elements) {
+        if (!element.id) continue;
+        const original = element.id;
+        let suffix = 1;
+        let candidate = original + "-copy-" + suffix;
+        while (document.getElementById(candidate) || reserved.has(candidate))
+          candidate = original + "-copy-" + ++suffix;
+        copiedIds.set(original, candidate);
+        reserved.add(candidate);
+        element.id = candidate;
+      }
+      for (const element of elements) {
+        for (const name of ["for", "aria-labelledby", "aria-describedby", "aria-controls", "aria-owns", "aria-activedescendant"]) {
+          if (!element.hasAttribute(name)) continue;
+          element.setAttribute(name, element.getAttribute(name).split(/\s+/).map(id => copiedIds.get(id) || id).join(" "));
+        }
+        for (const name of ["href", "xlink:href"]) {
+          const target = element.getAttribute(name);
+          if (target?.startsWith("#") && copiedIds.has(target.slice(1)))
+            element.setAttribute(name, "#" + copiedIds.get(target.slice(1)));
+        }
+      }
       block.parentNode.insertBefore(clone, block.nextSibling);
     }
   }
