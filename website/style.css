@@ -154,7 +154,7 @@ footer {
   grid-template-columns: 1.25fr 1fr;
   gap: 70px;
   align-items: center;
-  padding: 56px 0 38px;
+  padding: 40px 0 38px;
 }
 .eyebrow {
   font-size: 12px;
@@ -167,7 +167,7 @@ h1 {
     700 clamp(44px, 5.2vw, 72px) / 1.09 SpaceMono,
     monospace;
   letter-spacing: -0.055em;
-  margin: 22px 0 28px;
+  margin: 16px 0 20px;
 }
 h2 {
   font-size: clamp(24px, 2.5vw, 36px);
