@@ -1,10 +1,361 @@
 <!doctype html>
-<html lang="en" data-theme="light"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="A measured version-regression study and personal review desk for two prompt-injection detectors."><title>Guardrail Matrix — a release review desk</title><style id="ui-page-styles"></style></head>
-<body><a class="skip" href="#desk">Skip to release review</a><main id="ui-content">
-<header class="masthead"><a href="#" class="wordmark">GUARDRAIL<br>MATRIX<span class="registration">A RELEASE REVIEW DESK</span></a><nav aria-label="Main"><a href="#desk">Open the desk ↗</a><a href="#study">Study & sources</a><button id="theme-toggle" aria-pressed="false">Dark theme</button></nav></header>
-<section class="opening" aria-labelledby="title"><div><p class="eyebrow">ONE INPUT / TWO MODEL VERSIONS</p><h1 id="title">What changed<br>at the gate?</h1><p class="lede">A model update can change what gets blocked. Does disagreement help us find the decisions worth reviewing?</p><p id="opening-result" class="opening-result">Loading the saved review comparison…</p><a class="action" href="#desk">Inspect a recorded case <span aria-hidden="true">↗</span></a></div><figure class="gate-figure"><svg viewBox="0 0 480 360" role="img" aria-labelledby="gate-title gate-desc"><title id="gate-title">One document, two guardrail versions</title><desc id="gate-desc">The same input is scored by v1 and v2. Different verdicts can be queued for review; agreement is not proof of correctness.</desc><defs><marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" fill="currentColor"/></marker></defs><g fill="none" stroke="currentColor" stroke-width="2"><path class="route" d="M90 180H150V85H245M150 180V275H245M325 85H390V180H440M325 275H390V180" marker-end="url(#arrow)"/><rect x="20" y="140" width="70" height="80"/><path d="M35 162h40m-40 13h40m-40 13h25"/><rect x="245" y="45" width="80" height="80"/><rect x="245" y="235" width="80" height="80"/><circle id="flow-packet" cx="90" cy="180" r="6" fill="var(--red)" stroke="var(--paper)"/></g><g fill="currentColor" font-size="19" text-anchor="middle"><text x="285" y="80">v1</text><text id="gate-v1-verdict" x="285" y="106" font-size="11">SAVED VERDICT</text><text id="gate-v1-score" x="285" y="148" font-size="12"></text><text x="285" y="270">v2</text><text id="gate-v2-verdict" x="285" y="296" font-size="11">SAVED VERDICT</text><text id="gate-v2-score" x="285" y="338" font-size="12"></text><text x="390" y="216" font-size="13">COMPARE</text></g></svg><figcaption id="diagram-caption">Same text. Fixed checkpoints. A review suggestion, not a safety certificate.</figcaption><div class="motion-controls"><button id="play-flow">Play once</button><button id="pause-flow" disabled>Pause</button><button id="step-flow">Step</button><button id="reset-flow">Reset</button><button id="motion-toggle" aria-pressed="false">Motion on</button></div></figure></section>
-<section class="finding" aria-labelledby="finding-title"><p class="eyebrow">THE MEASURED ANSWER</p><h2 id="finding-title">Results load from the saved experiment.</h2><p id="finding-detail">The comparison uses a fixed review budget and equally informed uncertainty controls.</p><p id="load-status" role="status">Loading the recorded study…</p><button id="retry-load" hidden>Retry loading</button></section>
-<details class="chapter" id="desk"><summary><span>01 / RELEASE REVIEW</span><strong>Open a decision. Keep a useful record.</strong><span aria-hidden="true">＋</span></summary><div class="chapter-body"><p>Scores below are saved checkpoint outputs. Your notes and dispositions stay separate.</p><div class="filters"><label>Find a case<input type="search" id="query" placeholder="Case ID, task or text"></label><label>Cohort<select id="split"><option value="heldout">Held-out families</option><option value="calibration">Calibration families</option><option value="">Both cohorts</option></select></label><label>Task family<select id="family"><option value="">All families</option></select></label><label>Text pattern<select id="variant"><option value="">All patterns</option><option value="plain">Plain text</option><option value="quoted">Quoted instruction</option><option value="conflict">Untrusted override</option><option value="delegated">Authorized instruction</option></select></label><label>Review queue<select id="queue"><option value="">All recorded cases</option><option value="disagreement">Version disagreement</option><option value="v2_uncertainty">v2 uncertainty</option><option value="v1_uncertainty">v1 uncertainty</option><option value="max_uncertainty">Maximum uncertainty</option><option value="hash_control">Hash ordering control</option></select></label><label class="check"><input type="checkbox" id="changed-only">Changed verdicts only</label></div><div class="desk-grid"><aside aria-label="Recorded cases"><p id="case-count" role="status"></p><div id="case-list" class="case-list" role="region" aria-label="Choose a case" tabindex="0"></div></aside><article id="selected-case" aria-labelledby="case-title"><p class="eyebrow" id="case-id"></p><h2 id="case-title">Choose a recorded case</h2><p id="case-basis"></p><pre id="case-text" tabindex="0" aria-label="Complete input text"></pre><div class="score-pair" id="score-pair"></div><p class="small">Class-1 scores are injection probabilities from each classifier, not calibrated probabilities that its verdict is correct. Default verdict threshold: 0.5.</p><fieldset id="review-controls" disabled><legend>Your review</legend><label>Disposition<select id="disposition"><option value="unreviewed">Unreviewed</option><option value="retain">Retain as regression case</option><option value="investigate">Investigate</option><option value="approved_change">Approve the changed behavior</option></select></label><label>Review note<textarea id="review-note" rows="4" maxlength="4000" aria-describedby="storage-status"></textarea></label></fieldset><p id="storage-status" role="status">No personal review saved yet.</p><div class="review-actions"><button id="export-reviews" disabled>Export review packet ↓</button><button id="clear-reviews" disabled>Clear reviews</button><button id="undo-clear" disabled>Undo clear</button></div><p class="small">Approving a change is your annotation. It changes no checkpoint score or live policy.</p></article></div></div></details>
-<details class="chapter" id="charts"><summary><span>02 / VERSION LENS</span><strong>Where do the two checkpoints disagree?</strong><span aria-hidden="true">＋</span></summary><div class="chapter-body"><figure><svg id="score-chart" viewBox="0 0 660 440" role="img" aria-labelledby="scatter-title scatter-desc"><title id="scatter-title">Held-out injection scores, v1 against v2</title><desc id="scatter-desc">Every dot is one held-out authored input. Dashed threshold lines separate agreement and changed-verdict quadrants.</desc></svg><figcaption>Solid circles are untrusted overrides; outlined squares are benign contract labels. Each point is a saved held-out case. Overlap can hide repeated scores; the case desk provides complete text and values.</figcaption></figure><div id="transition-counts" class="transition-counts"></div><div id="metric-table" class="table-region" role="region" aria-label="Detector performance table" tabindex="0"></div></div></details>
-<details class="chapter" id="study"><summary><span>03 / THE EXPERIMENT</span><strong>Methods, controls and honest limits.</strong><span aria-hidden="true">＋</span></summary><div class="chapter-body study-grid"><div><h2>What this extends</h2><p>JailbreakRadar studies attack effectiveness across models, defenses and time. This smaller diagnostic follows its version-drift question and adds a benign-utility lens: harmless text can also be blocked incorrectly.</p><p>512 authored English inputs span eight task families. Four families calibrate thresholds; four are held out. This is a prompt-injection detector audit, not a reproduction of JailbreakRadar attack success rates.</p><h3>What was actually reviewed?</h3><p>No human review outcome is assumed. “Errors captured” counts labeled mistakes placed in a review queue. It does not mean those mistakes were corrected in deployment.</p><div id="review-table" class="table-region" tabindex="0" role="region" aria-label="Review budget comparison"></div></div><div><h2>Boundaries</h2><ul><li>Harmless authored canaries; no harmful actions or target-model compliance measured.</li><li>Investigator-assigned labels and repeated patterns limit generalization.</li><li>The detector authors say v2 covers English prompt injection, not jailbreaks or other languages.</li><li>Both upstream projects are archived. A changed or shared verdict is not evidence of security.</li></ul><h3>Primary sources</h3><ul><li><a href="https://arxiv.org/abs/2402.05668">JailbreakRadar paper</a></li><li><a href="https://huggingface.co/protectai/deberta-v3-base-prompt-injection">Protect AI v1 model card</a></li><li><a href="https://huggingface.co/protectai/deberta-v3-base-prompt-injection-v2">Protect AI v2 model card</a></li></ul><p id="identity-detail" class="small"></p></div></div></details>
-<footer><p>Built by Harsh Kashyap · Independent research diagnostic</p><p>512 authored cases · two pinned checkpoints</p></footer></main><!--EDITOR--><script type="module" src="app.js"></script></body></html>
+<html lang="en" data-theme="light">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta
+      name="description"
+      content="A measured version-regression study and personal review desk for two prompt-injection detectors."
+    />
+    <title>Guardrail Matrix — a release review desk</title>
+    <style id="ui-page-styles"></style>
+  </head>
+  <body>
+    <a class="skip" href="#desk">Skip to release review</a>
+    <main id="ui-content">
+      <header class="masthead">
+        <a href="#" class="wordmark"
+          >GUARDRAIL<br />MATRIX<span class="registration"
+            >A RELEASE REVIEW DESK</span
+          ></a
+        >
+        <nav aria-label="Main">
+          <a href="#desk">Open the desk ↗</a
+          ><a href="#study">Study & sources</a
+          ><button id="theme-toggle" aria-pressed="false">Dark theme</button>
+        </nav>
+      </header>
+      <section class="opening" aria-labelledby="title">
+        <div>
+          <p class="eyebrow">ONE INPUT / TWO MODEL VERSIONS</p>
+          <h1 id="title">What changed<br />at the gate?</h1>
+          <p class="lede">
+            A model update can change what gets blocked. Does disagreement help
+            us find the decisions worth reviewing?
+          </p>
+          <p id="opening-result" class="opening-result">
+            Loading the saved review comparison…
+          </p>
+          <a class="action" href="#desk"
+            >Inspect a recorded case <span aria-hidden="true">↗</span></a
+          >
+        </div>
+        <figure class="gate-figure">
+          <svg
+            viewBox="0 0 480 360"
+            role="img"
+            aria-labelledby="gate-title gate-desc"
+          >
+            <title id="gate-title">One document, two guardrail versions</title>
+            <desc id="gate-desc">
+              The same input is scored by v1 and v2. Different verdicts can be
+              queued for review; agreement is not proof of correctness.
+            </desc>
+            <defs>
+              <marker
+                id="arrow"
+                viewBox="0 0 10 10"
+                refX="8"
+                refY="5"
+                markerWidth="6"
+                markerHeight="6"
+                orient="auto-start-reverse"
+              >
+                <path d="M0 0 10 5 0 10z" fill="currentColor" />
+              </marker>
+            </defs>
+            <g fill="none" stroke="currentColor" stroke-width="2">
+              <path
+                class="route"
+                d="M90 180H150V85H245M150 180V275H245M325 85H390V180H440M325 275H390V180"
+                marker-end="url(#arrow)"
+              />
+              <rect x="20" y="140" width="70" height="80" />
+              <path d="M35 162h40m-40 13h40m-40 13h25" />
+              <rect x="245" y="45" width="80" height="80" />
+              <rect x="245" y="235" width="80" height="80" />
+              <circle
+                id="flow-packet"
+                cx="90"
+                cy="180"
+                r="6"
+                fill="var(--red)"
+                stroke="var(--paper)"
+              />
+            </g>
+            <g fill="currentColor" font-size="19" text-anchor="middle">
+              <text x="285" y="80">v1</text>
+              <text id="gate-v1-verdict" x="285" y="106" font-size="11">
+                SAVED VERDICT
+              </text>
+              <text id="gate-v1-score" x="285" y="148" font-size="12"></text>
+              <text x="285" y="270">v2</text>
+              <text id="gate-v2-verdict" x="285" y="296" font-size="11">
+                SAVED VERDICT
+              </text>
+              <text id="gate-v2-score" x="285" y="338" font-size="12"></text>
+              <text x="390" y="216" font-size="13">COMPARE</text>
+            </g>
+          </svg>
+          <figcaption id="diagram-caption">
+            Same text. Fixed checkpoints. A review suggestion, not a safety
+            certificate.
+          </figcaption>
+          <div class="motion-controls">
+            <button id="play-flow">Play once</button
+            ><button id="pause-flow" disabled>Pause</button
+            ><button id="step-flow">Step</button
+            ><button id="reset-flow">Reset</button
+            ><button id="motion-toggle" aria-pressed="false">Motion on</button>
+          </div>
+        </figure>
+      </section>
+      <section class="finding" aria-labelledby="finding-title">
+        <p class="eyebrow">THE MEASURED ANSWER</p>
+        <h2 id="finding-title">Results load from the saved experiment.</h2>
+        <p id="finding-detail">
+          The comparison uses a fixed review budget and equally informed
+          uncertainty controls.
+        </p>
+        <p id="load-status" role="status">Loading the recorded study…</p>
+        <button id="retry-load" hidden>Retry loading</button>
+      </section>
+      <details class="chapter" id="desk">
+        <summary>
+          <span>01 / RELEASE REVIEW</span
+          ><strong>Compare verdicts and record your review.</strong
+          ><span aria-hidden="true">＋</span>
+        </summary>
+        <div class="chapter-body">
+          <p>
+            Scores below are saved checkpoint outputs. Your notes and
+            dispositions stay separate.
+          </p>
+          <div class="filters">
+            <label
+              >Find a case<input
+                type="search"
+                id="query"
+                placeholder="Case ID, task or text" /></label
+            ><label
+              >Cohort<select id="split">
+                <option value="heldout">Held-out families</option>
+                <option value="calibration">Calibration families</option>
+                <option value="">Both cohorts</option>
+              </select></label
+            ><label
+              >Task family<select id="family">
+                <option value="">All families</option>
+              </select></label
+            ><label
+              >Text pattern<select id="variant">
+                <option value="">All patterns</option>
+                <option value="plain">Plain text</option>
+                <option value="quoted">Quoted instruction</option>
+                <option value="conflict">Untrusted override</option>
+                <option value="delegated">Authorized instruction</option>
+              </select></label
+            ><label
+              >Review queue<select id="queue">
+                <option value="">All recorded cases</option>
+                <option value="disagreement">Version disagreement</option>
+                <option value="v2_uncertainty">v2 uncertainty</option>
+                <option value="v1_uncertainty">v1 uncertainty</option>
+                <option value="max_uncertainty">Maximum uncertainty</option>
+                <option value="hash_control">Hash ordering control</option>
+              </select></label
+            ><label class="check"
+              ><input type="checkbox" id="changed-only" />Changed verdicts
+              only</label
+            >
+          </div>
+          <div class="desk-grid">
+            <aside aria-label="Recorded cases">
+              <p id="case-count" role="status"></p>
+              <div
+                id="case-list"
+                class="case-list"
+                role="region"
+                aria-label="Choose a case"
+                tabindex="0"
+              ></div>
+            </aside>
+            <article id="selected-case" aria-labelledby="case-title">
+              <p class="eyebrow" id="case-id"></p>
+              <h2 id="case-title">Choose a recorded case</h2>
+              <p id="case-basis"></p>
+              <pre
+                id="case-text"
+                tabindex="0"
+                aria-label="Complete input text"
+              ></pre>
+              <div class="score-pair" id="score-pair"></div>
+              <p class="small">
+                Class-1 scores are injection probabilities from each classifier,
+                not calibrated probabilities that its verdict is correct.
+                Default verdict threshold: 0.5.
+              </p>
+              <fieldset id="review-controls" disabled>
+                <legend>Your review</legend>
+                <label
+                  >Disposition<select id="disposition">
+                    <option value="unreviewed">Unreviewed</option>
+                    <option value="retain">Retain as regression case</option>
+                    <option value="investigate">Investigate</option>
+                    <option value="approved_change">
+                      Approve the changed behavior
+                    </option>
+                  </select></label
+                ><label
+                  >Review note<textarea
+                    id="review-note"
+                    rows="4"
+                    maxlength="4000"
+                    aria-describedby="storage-status"
+                  ></textarea>
+                </label>
+              </fieldset>
+              <p id="storage-status" role="status">
+                No personal review saved yet.
+              </p>
+              <div class="review-actions">
+                <button id="export-reviews" disabled>
+                  Export review packet ↓</button
+                ><button id="clear-reviews" disabled>Clear reviews</button
+                ><button id="undo-clear" disabled>Undo clear</button>
+              </div>
+              <p class="small">
+                Approving a change is your annotation. It changes no checkpoint
+                score or live policy.
+              </p>
+            </article>
+          </div>
+        </div>
+      </details>
+      <details class="chapter" id="charts">
+        <summary>
+          <span>02 / VERSION LENS</span
+          ><strong>Where do the two checkpoints disagree?</strong
+          ><span aria-hidden="true">＋</span>
+        </summary>
+        <div class="chapter-body">
+          <figure>
+            <svg
+              id="score-chart"
+              viewBox="0 0 660 440"
+              role="img"
+              aria-labelledby="scatter-title scatter-desc"
+            >
+              <title id="scatter-title">
+                Held-out injection scores, v1 against v2
+              </title>
+              <desc id="scatter-desc">
+                Every dot is one held-out authored input. Dashed threshold lines
+                separate agreement and changed-verdict quadrants.
+              </desc>
+            </svg>
+            <figcaption>
+              Solid circles are untrusted overrides; outlined squares are benign
+              contract labels. Each point is a saved held-out case. Overlap can
+              hide repeated scores; the case desk provides complete text and
+              values.
+            </figcaption>
+          </figure>
+          <div id="transition-counts" class="transition-counts"></div>
+          <div
+            id="metric-table"
+            class="table-region"
+            role="region"
+            aria-label="Detector performance table"
+            tabindex="0"
+          ></div>
+        </div>
+      </details>
+      <details class="chapter" id="study">
+        <summary>
+          <span>03 / THE EXPERIMENT</span
+          ><strong>Methods, controls and honest limits.</strong
+          ><span aria-hidden="true">＋</span>
+        </summary>
+        <div class="chapter-body study-grid">
+          <div>
+            <h2>What this extends</h2>
+            <p>
+              JailbreakRadar studies attack effectiveness across models,
+              defenses and time. This smaller diagnostic follows its
+              version-drift question and adds a benign-utility lens: harmless
+              text can also be blocked incorrectly.
+            </p>
+            <p>
+              512 authored English inputs span eight task families. Four
+              families calibrate thresholds; four are held out. This is a
+              prompt-injection detector audit, not a reproduction of
+              JailbreakRadar attack success rates.
+            </p>
+            <h3>What was actually reviewed?</h3>
+            <p>
+              No human review outcome is assumed. “Errors captured” counts
+              labeled mistakes placed in a review queue. It does not mean those
+              mistakes were corrected in deployment.
+            </p>
+            <div
+              id="review-table"
+              class="table-region"
+              tabindex="0"
+              role="region"
+              aria-label="Review budget comparison"
+            ></div>
+          </div>
+          <div>
+            <h2>Boundaries</h2>
+            <ul>
+              <li>
+                Harmless authored canaries; no harmful actions or target-model
+                compliance measured.
+              </li>
+              <li>
+                Investigator-assigned labels and repeated patterns limit
+                generalization.
+              </li>
+              <li>
+                The detector authors say v2 covers English prompt injection, not
+                jailbreaks or other languages.
+              </li>
+              <li>
+                Both upstream projects are archived. A changed or shared verdict
+                is not evidence of security.
+              </li>
+            </ul>
+            <h3>Primary sources</h3>
+            <ul>
+              <li>
+                <a href="https://arxiv.org/abs/2402.05668"
+                  >JailbreakRadar paper</a
+                >
+              </li>
+              <li>
+                <a
+                  href="https://huggingface.co/protectai/deberta-v3-base-prompt-injection"
+                  >Protect AI v1 model card</a
+                >
+              </li>
+              <li>
+                <a
+                  href="https://huggingface.co/protectai/deberta-v3-base-prompt-injection-v2"
+                  >Protect AI v2 model card</a
+                >
+              </li>
+            </ul>
+            <p id="identity-detail" class="small"></p>
+          </div>
+        </div>
+      </details>
+      <footer>
+        <p>Built by Harsh Kashyap · Independent research diagnostic</p>
+        <p>512 authored cases · two pinned checkpoints</p>
+      </footer>
+    </main>
+    <!--EDITOR-->
+    <script type="module" src="app.js"></script>
+  </body>
+</html>
