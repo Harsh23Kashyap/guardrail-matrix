@@ -1,0 +1,19 @@
+{
+  "passed": true,
+  "records": 1024,
+  "cases": 512,
+  "checks": [
+    "coverage",
+    "held-out family separation",
+    "default and calibrated confusion counts",
+    "calibration-only threshold optimum",
+    "all five review rankings and budgets",
+    "primary paired arithmetic",
+    "stratified matched-cluster interval"
+  ],
+  "producer_modules_imported": false,
+  "limits": [
+    "Does not independently acquire weights or annotate labels.",
+    "Fresh probability reproduction remains a separate gate."
+  ]
+}
