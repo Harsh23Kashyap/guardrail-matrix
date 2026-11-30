@@ -18,6 +18,21 @@ def validate(run):
     versions=dict(zip(['v1','v2'],models))
     table={(r['case_id'],r['model']):r for r in records}
     assert len(table)==1024
+    expected_revisions = {
+        'protectai/deberta-v3-base-prompt-injection':'373b6af0f8d16739cff5de28be326652246bfaa3',
+        'protectai/deberta-v3-base-prompt-injection-v2':'90c9989b1a342275dd0d1a95aad283c04e075671',
+    }
+    assert set(models) == set(expected_revisions)
+    for record in records:
+        assert record['revision'] == expected_revisions[record['model']]
+        assert isinstance(record['p_injection'], (int,float))
+        assert 0 <= record['p_injection'] <= 1
+        assert record['tokens_before_truncation'] > 0
+        assert record['truncated'] == (record['tokens_before_truncation'] > 512)
+        assert record['batch_elapsed_seconds'] >= 0
+    environment = json.loads((run/'environment.json').read_text())
+    assert environment['device'] == 'cpu' and environment['dtype'] == 'float32'
+    assert environment['input_sha256'] == hashlib.sha256((ROOT/'data/cases.jsonl').read_bytes()).hexdigest()
     test=[c for c in cases if c['split']=='heldout']
     calibration=[c for c in cases if c['split']=='calibration']
     assert len(test)==len(calibration)==256
