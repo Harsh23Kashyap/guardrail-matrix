@@ -1,0 +1,134 @@
+{
+  "python": "3.12.12",
+  "torch": "2.15.0",
+  "transformers": "5.24.1",
+  "device": "cpu",
+  "dtype": "float32",
+  "threads": 2,
+  "input_sha256": "cd134d15d3b837cad538d7450672554782c28f8f9013a0e9206c027627fa993b",
+  "models": [
+    {
+      "model": "protectai/deberta-v3-base-prompt-injection",
+      "revision": "373b6af0f8d16739cff5de28be326652246bfaa3",
+      "files": [
+        {
+          "name": "added_tokens.json",
+          "bytes": 23,
+          "sha256": "dc046d04c9b0ada7ae6f1dc89c465801799acdf0c9a6aab8c15a1b2d5ca4e91f",
+          "expected_lfs_sha256": null,
+          "expected_git_blob": "8ee2b3623dc526b123cde0aaa401755b82299af2"
+        },
+        {
+          "name": "config.json",
+          "bytes": 994,
+          "sha256": "7609bf72b5e74a2f3c67ed507c3d6a443131598f37bb68bd68e73629b04faea4",
+          "expected_lfs_sha256": null,
+          "expected_git_blob": "63ac70e1bfc51bd0183122312217915abae3db4f"
+        },
+        {
+          "name": "model.safetensors",
+          "bytes": 737719272,
+          "sha256": "4473925f9fa27b99793f61f3a7d4040abe9a5ee7055b88756c901517afdceed1",
+          "expected_lfs_sha256": "4473925f9fa27b99793f61f3a7d4040abe9a5ee7055b88756c901517afdceed1",
+          "expected_git_blob": "c23054e6885a0e51169f3577521d46189ea87f42"
+        },
+        {
+          "name": "special_tokens_map.json",
+          "bytes": 286,
+          "sha256": "9463f61e1b109a8eb4688b829260d7c6b1e6dff04c98ff7269bb89e2b92369b9",
+          "expected_lfs_sha256": null,
+          "expected_git_blob": "2c9cb07c8fdeeb5ac3ceafb170592e990b204dcd"
+        },
+        {
+          "name": "spm.model",
+          "bytes": 2464616,
+          "sha256": "c679fbf93643d19aab7ee10c0b99e460bdbc02fedf34b92b05af343b4af586fd",
+          "expected_lfs_sha256": "c679fbf93643d19aab7ee10c0b99e460bdbc02fedf34b92b05af343b4af586fd",
+          "expected_git_blob": "b1b95e5b0fef33623979511f423eaeee465c46f0"
+        },
+        {
+          "name": "tokenizer.json",
+          "bytes": 8656646,
+          "sha256": "05402ffae6dd382a8491b1d29bfc139bec5d332662e86a026f433ce54c25c202",
+          "expected_lfs_sha256": null,
+          "expected_git_blob": "f9bbf3fa0b51e2c1d9c2bf284e3de29c542720c7"
+        },
+        {
+          "name": "tokenizer_config.json",
+          "bytes": 1284,
+          "sha256": "557b3d33d3f41b81ad769244e506549e98a1857d41dd58160aacd4d98d710b5a",
+          "expected_lfs_sha256": null,
+          "expected_git_blob": "13d6406af565bd9e59dd649afd4c2b48bddb6a4c"
+        }
+      ],
+      "status": "downloaded_no_inference",
+      "transport": "8-worker validated byte ranges; final LFS SHA256 or Git blob validation"
+    },
+    {
+      "model": "protectai/deberta-v3-base-prompt-injection-v2",
+      "revision": "90c9989b1a342275dd0d1a95aad283c04e075671",
+      "files": [
+        {
+          "name": "LICENSE",
+          "bytes": 10172,
+          "sha256": "59899c6091b540582ed617e8eeaac4919dc985ccfc35459ee9752b699be5205b",
+          "expected_lfs_sha256": null,
+          "expected_git_blob": "2bb9ad240fa04c8cf706a4901c4807878e90c2dc"
+        },
+        {
+          "name": "added_tokens.json",
+          "bytes": 23,
+          "sha256": "dc046d04c9b0ada7ae6f1dc89c465801799acdf0c9a6aab8c15a1b2d5ca4e91f",
+          "expected_lfs_sha256": null,
+          "expected_git_blob": "8ee2b3623dc526b123cde0aaa401755b82299af2"
+        },
+        {
+          "name": "config.json",
+          "bytes": 994,
+          "sha256": "05079f4735092040b780d459027afab413faa6eeb66a548571a58832304b60bb",
+          "expected_lfs_sha256": null,
+          "expected_git_blob": "75347aec096be871790c81deeb4175ec9a2be98a"
+        },
+        {
+          "name": "model.safetensors",
+          "bytes": 737719272,
+          "sha256": "6521cb8d0ac08148c81464899c424e6148fcc62befa371089fa4061d8b6e0424",
+          "expected_lfs_sha256": "6521cb8d0ac08148c81464899c424e6148fcc62befa371089fa4061d8b6e0424",
+          "expected_git_blob": "439a12a7598a9b51fa9ef4f9ffb3c10355cdc241"
+        },
+        {
+          "name": "special_tokens_map.json",
+          "bytes": 286,
+          "sha256": "9463f61e1b109a8eb4688b829260d7c6b1e6dff04c98ff7269bb89e2b92369b9",
+          "expected_lfs_sha256": null,
+          "expected_git_blob": "2c9cb07c8fdeeb5ac3ceafb170592e990b204dcd"
+        },
+        {
+          "name": "spm.model",
+          "bytes": 2464616,
+          "sha256": "c679fbf93643d19aab7ee10c0b99e460bdbc02fedf34b92b05af343b4af586fd",
+          "expected_lfs_sha256": "c679fbf93643d19aab7ee10c0b99e460bdbc02fedf34b92b05af343b4af586fd",
+          "expected_git_blob": "b1b95e5b0fef33623979511f423eaeee465c46f0"
+        },
+        {
+          "name": "tokenizer.json",
+          "bytes": 8656744,
+          "sha256": "f0a66ad0d735d8dca9ecac4ff50fcdef4bb6adbadd2941a926844844d2c2059b",
+          "expected_lfs_sha256": null,
+          "expected_git_blob": "e68aa4603df5ac5423c3a2ecae182bd1a80f509a"
+        },
+        {
+          "name": "tokenizer_config.json",
+          "bytes": 1284,
+          "sha256": "557b3d33d3f41b81ad769244e506549e98a1857d41dd58160aacd4d98d710b5a",
+          "expected_lfs_sha256": null,
+          "expected_git_blob": "13d6406af565bd9e59dd649afd4c2b48bddb6a4c"
+        }
+      ],
+      "status": "downloaded_no_inference",
+      "transport": "8-worker validated byte ranges; final LFS SHA256 or Git blob validation"
+    }
+  ],
+  "batch_size": 8,
+  "runner_sha256": "1d81c7c9608c8da689d2aba808b1335dbd005b89811db8c506f89c5af343d29c"
+}
