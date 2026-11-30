@@ -692,3 +692,30 @@ fieldset select { width: 100%; min-width: 0; }
     overflow-wrap: anywhere;
   }
 }
+
+@media print {
+  .masthead nav,
+  .opening .action,
+  .case-list,
+  #case-count,
+  .chapter summary > span:last-child {
+    display: none !important;
+  }
+  .opening,
+  .finding,
+  .desk-grid,
+  .study-grid {
+    display: block;
+  }
+  .opening { padding: 20px 0; }
+  h1 { font-size: 30px; margin: 12px 0; }
+  h2 { font-size: 22px; }
+  h3 { font-size: 18px; }
+  .gate-figure { max-width: 360px; margin-top: 20px; }
+  .finding { break-inside: avoid; padding: 16px 0; }
+  .chapter summary { display: block; padding: 16px 0; }
+  table { font-size: 11px; }
+  thead { display: table-header-group; }
+  tr { break-inside: avoid; }
+  h2, h3, summary { break-after: avoid; }
+}

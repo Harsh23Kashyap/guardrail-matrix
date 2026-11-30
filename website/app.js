@@ -522,3 +522,16 @@ document.addEventListener("ui-content-restored", () => {
 });
 bindControls();
 load();
+
+let printDisclosures = null;
+window.addEventListener("beforeprint", () => {
+  if (printDisclosures) return;
+  printDisclosures = [...document.querySelectorAll("details.chapter")].map(
+    (element) => ({ element, open: element.open }),
+  );
+  for (const { element } of printDisclosures) element.open = true;
+});
+window.addEventListener("afterprint", () => {
+  for (const { element, open } of printDisclosures ?? []) element.open = open;
+  printDisclosures = null;
+});
