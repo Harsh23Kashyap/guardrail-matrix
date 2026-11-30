@@ -30,7 +30,9 @@ def validate(run):
         assert record['tokens_before_truncation'] > 0
         assert record['truncated'] == (record['tokens_before_truncation'] > 512)
         assert record['batch_elapsed_seconds'] >= 0
-    environment = json.loads((run/'environment.json').read_text())
+    environment_path = run/'environment.json'
+    if not environment_path.exists():environment_path = run/'environment-public.json'
+    environment = json.loads(environment_path.read_text())
     assert environment['device'] == 'cpu' and environment['dtype'] == 'float32'
     assert environment['input_sha256'] == hashlib.sha256((ROOT/'data/cases.jsonl').read_bytes()).hexdigest()
     test=[c for c in cases if c['split']=='heldout']
