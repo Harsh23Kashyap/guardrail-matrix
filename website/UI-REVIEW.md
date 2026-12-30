@@ -41,3 +41,13 @@ The phone masthead padding, opening gap and display heading were tightened witho
 The fresh 250% phone audit found and fixed a 449px root-width defect. Adding zero minimum widths to opening children and wrapping motion controls restores a 390px root in a 390px frame. The expanded document has zero axe violations and the retained color-contrast incomplete rule. Table content remains intentionally horizontally scrollable within its own region. Text scale was restored to 100%.
 
 Native Safari print review found missing collapsed sections and an oversized split heading. The local repair opens chapter disclosures only during print and restores all three original collapsed states on Cancel. Print CSS hides the case picker and interactive controls, keeps selected evidence and uses a smaller single-column heading. Preview increased from two to six pages; first two inspected. Full saved-PDF pagination remains unverified.
+
+## 2026-12-30 current-source follow-up
+
+A fresh 390px render showed the draggable page-tools tray covering the comparison graphic and measured result text. It now sits in normal document flow after the study content, so it no longer obscures the page at desktop or phone widths. The first viewport is clearer while the existing theme, text-size and source/editor controls remain available.
+
+Fresh screenshots are saved at `design-reading-release-proofs/guardrail-matrix/screenshots/` for 1200px desktop, 768px tablet, 390px phone and a 250% enlarged phone view with the disclosures open. The document stayed within 390px at 250% text scale. The study loaded 512 saved cases and the measured opening result. Eleven scoped interactions passed, including opening sections, filtering, case selection, local note/disposition, charts, study details and turning motion off.
+
+The earlier assertion in the local harness expected a different result-heading phrase. After aligning the assertion to the heading rendered by this project, the run passed 11/11. This was a test-script mismatch, not a website change.
+
+Manual spoken-reader and physical-device testing remains pending. No new PageSpeed or field-performance result is claimed. The release still describes an authored diagnostic with a registered criterion that was not met.

@@ -561,6 +561,13 @@ footer {
     flex: 1 1 auto;
   }
 }
+#ui-toolbar {
+  position: static !important;
+  inset: auto !important;
+  margin: 18px auto 0;
+  width: max-content;
+  max-width: calc(100% - 32px);
+}
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;

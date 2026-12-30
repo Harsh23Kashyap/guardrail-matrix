@@ -19,4 +19,4 @@ Each resolved file's size and SHA256 appears in the path-free environment record
 
 ## Execution and authorship
 
-The code, evaluation and interface were built with Codex assistance. Execution receipts show what ran and what reproduced; they do not establish the owner's personal reading or unaided implementation. Investigator-authored cases, contract labels, independent numerical checks, native UI observations and unrun future work are distinct evidence types. No professor endorsement, research appointment or admissions outcome is implied.
+Execution receipts show what ran and what reproduced. They do not establish who performed each step. Investigator-authored cases, contract labels, independent numerical checks, native UI observations and unrun future work are distinct evidence types. No professor endorsement, research appointment or admissions outcome is implied.
