@@ -9,8 +9,12 @@ def main():
  present=subprocess.run(['git','cat-file','-e',baseline+'^{commit}'],cwd=ROOT,capture_output=True)
  if present.returncode:subprocess.run(['git','fetch','--depth=1','origin',baseline],cwd=ROOT,check=True)
  changed=set(git('diff','--name-only',baseline,'HEAD').decode().splitlines())
- allowed=set(record['files'])|{'presentation/copy_edit.py','presentation/check_copy_inputs.py','presentation/source-copy-edits.json',record['workflow']}
+ reviewed=record.get('reviewed_support_files',{})
+ allowed=set(record['files'])|set(reviewed)|{'presentation/copy_edit.py','presentation/check_copy_inputs.py','presentation/source-copy-edits.json',record['workflow']}
  assert changed<=allowed, 'Unreviewed changes: '+repr(changed-allowed)
+ for name,expected in reviewed.items():
+  assert '..' not in Path(name).parts and name not in record['files'],name
+  assert digest((ROOT/name).read_bytes())==expected,name
  for name,checks in record['files'].items():
   assert name.endswith(('.md','.html')),name
   before=git('show',baseline+':'+name);after=(ROOT/name).read_bytes()
