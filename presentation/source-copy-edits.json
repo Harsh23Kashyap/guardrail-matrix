@@ -5,6 +5,7 @@
   "reviewed_support_files": {
     "SOURCE_READING.md": "8858b8726589d94bc496ef42eb1196fd4c40cf86facbfbc4f17be247b9cab71d",
     "website/UI-REVIEW.md": "a9fbf338c462dd41c2b773aaaa5eff7f3ff6848f03a81b4dcf9438a19c260bec",
-    "website/style.css": "44d332e8c28d0b7bd118060f7e0dadb7b8e3c7e8772da7df555b8b166b35718b"
+    "website/style.css": "246c81663ef04014dba79e5c290cb25eab3800c052ccb3041b0ef0c6a31eca7e",
+    "website/editor.html": "53789cf7b7358a243fbe73391d2738b30ee77ec3a832568f730aa455d4ecb0b8"
   }
 }

@@ -562,8 +562,8 @@ footer {
   }
 }
 #ui-toolbar {
-  position: static !important;
-  inset: auto !important;
+  position: static;
+  inset: auto;
   margin: 18px auto 0;
   width: max-content;
   max-width: calc(100% - 32px);
