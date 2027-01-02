@@ -730,3 +730,17 @@ fieldset select { width: 100%; min-width: 0; }
   tr { break-inside: avoid; }
   h2, h3, summary { break-after: avoid; }
 }
+
+.phone-gate-verdicts { display: none; }
+@media (max-width: 600px) {
+  .gate-figure > svg text { display: none; }
+  .phone-gate-verdicts {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: .65rem;
+    margin: .5rem 0;
+    font-size: 1rem;
+  }
+  .phone-gate-verdicts > div { padding: .5rem; border: 1px solid currentColor; }
+  .phone-gate-verdicts dd { display: grid; gap: .2rem; margin: .25rem 0 0; }
+}

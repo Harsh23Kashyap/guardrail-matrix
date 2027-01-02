@@ -83,9 +83,12 @@ function selectCase(row, updateUrl = true) {
     ["v1", row.p1],
     ["v2", row.p2],
   ]) {
-    $(`gate-${version}-verdict`).textContent =
-      score >= 0.5 ? "FLAG" : "NO FLAG";
-    $(`gate-${version}-score`).textContent = `${pct(score)} injection score`;
+    const verdict = score >= 0.5 ? "FLAG" : "NO FLAG";
+    const scoreLabel = `${pct(score)} injection score`;
+    for (const prefix of ["gate", "phone"]) {
+      $(`${prefix}-${version}-verdict`).textContent = verdict;
+      $(`${prefix}-${version}-score`).textContent = scoreLabel;
+    }
   }
   $("diagram-caption").textContent =
     `${row.id}: actual saved verdicts. A changed verdict is not proof of a corrected decision.`;
