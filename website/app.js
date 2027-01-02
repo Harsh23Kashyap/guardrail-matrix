@@ -200,7 +200,7 @@ function figures() {
     .join("");
   const svg = $("score-chart");
   let markup =
-    '<title id="scatter-title">Held-out injection scores: v1 versus v2</title><desc id="scatter-desc">Red circles are untrusted task overrides; outlined squares are benign inputs. Threshold lines are 0.5.</desc><path d="M70 30V370H620" fill="none" stroke="var(--ink)"/><path d="M345 30V370M70 200H620" stroke="var(--muted)" stroke-dasharray="5 7"/><text x="280" y="422">v1 injection score</text><text x="15" y="220" transform="rotate(-90 15 220)">v2 injection score</text>';
+    '<title id="scatter-title">Held-out injection scores: v1 versus v2</title><desc id="scatter-desc">Red circles are untrusted task overrides; outlined squares are benign inputs. Threshold lines are 0.5.</desc><path d="M70 30V370H620" fill="none" stroke="var(--ink)"/><path d="M345 30V370M70 200H620" stroke="var(--muted)" stroke-dasharray="5 7"/><text class="wide-score-axis" x="280" y="422">v1 injection score</text><text class="wide-score-axis" x="15" y="220" transform="rotate(-90 15 220)">v2 injection score</text><text class="phone-score-axis" x="470" y="425" text-anchor="middle">v1</text><text class="phone-score-axis" x="38" y="112" text-anchor="middle" transform="rotate(-90 38 112)">v2</text>';
   for (const value of [0, 0.5, 1]) {
     markup += `<text x="${70 + 550 * value}" y="395" text-anchor="middle">${value}</text><text x="55" y="${375 - 340 * value}" text-anchor="end">${value}</text>`;
   }

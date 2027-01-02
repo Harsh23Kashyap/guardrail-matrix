@@ -744,3 +744,11 @@ fieldset select { width: 100%; min-width: 0; }
   .phone-gate-verdicts > div { padding: .5rem; border: 1px solid currentColor; }
   .phone-gate-verdicts dd { display: grid; gap: .2rem; margin: .25rem 0 0; }
 }
+
+#score-chart .phone-score-axis, .phone-score-explanation { display: none; }
+@media (max-width: 600px) {
+  #score-chart text { font-size: 36px; }
+  #score-chart .wide-score-axis { display: none; }
+  #score-chart .phone-score-axis { display: inline; font-size: 34px; font-weight: 700; }
+  .phone-score-explanation { display: block; font-size: 1rem; margin-block: .4rem; }
+}
